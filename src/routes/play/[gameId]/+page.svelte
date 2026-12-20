@@ -651,6 +651,13 @@
     return profileHref(storedName, data.game, ogsPlayer);
   }
 
+  function seatRank(targetColor) {
+    const player = gs.gamedata?.players?.[targetColor];
+    const hasRank = player?.rank != null || player?.ranking != null;
+    if (!hasRank) return null;
+    return formatOgsRank(player);
+  }
+
   function resolveStripName(targetColor) {
     const storedName = targetColor === 'black' ? blackName : whiteName;
     const fallback =
@@ -964,8 +971,8 @@
         ? formatOgsClock(gs.gamedata.time_control)
         : formatClock(gs.timeControl)}
       handicap={gs.gamedata?.handicap ?? data.game.handicap ?? 0}
-      blackRank={isSpectator && gs.gamedata ? formatOgsRank(gs.gamedata.players?.black) : null}
-      whiteRank={isSpectator && gs.gamedata ? formatOgsRank(gs.gamedata.players?.white) : null}
+      blackRank={seatRank('black')}
+      whiteRank={seatRank('white')}
       blackHref={seatProfileHref('black')}
       whiteHref={seatProfileHref('white')}
     />
@@ -1168,6 +1175,7 @@
         ? resolveStripName(topStripColor) + ' (thinking...)'
         : resolveStripName(topStripColor)}
       href={seatProfileHref(topStripColor)}
+      rank={seatRank(topStripColor)}
       captures={opponentCaptures}
       position="top"
       online={isAI || isOgs ? null : topStripColor === 'black' ? blackOnline : whiteOnline}
@@ -1407,6 +1415,7 @@
       color={bottomStripColor}
       name={resolveStripName(bottomStripColor)}
       href={seatProfileHref(bottomStripColor)}
+      rank={seatRank(bottomStripColor)}
       captures={myCaptures}
       position="bottom"
       online={isAI || isOgs ? null : bottomStripColor === 'black' ? blackOnline : whiteOnline}

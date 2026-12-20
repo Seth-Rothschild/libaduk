@@ -24,6 +24,11 @@
     whiteHref = null
   } = $props();
 
+  function rankSuffix(rank) {
+    if (!rank) return '';
+    return ` (${rank})`;
+  }
+
   function formatResult(result) {
     if (!result) return null;
     if (result.endsWith('+R')) return 'by resignation';
@@ -65,14 +70,10 @@
     </div>
     <div class="game__meta__players">
       <div class="player color-icon is black text">
-        <a href={blackHref} target={linkTarget(blackHref)}>{blackName}</a>{blackRank
-          ? ` (${blackRank})`
-          : ''}
+        <a href={blackHref} target={linkTarget(blackHref)}>{blackName}{rankSuffix(blackRank)}</a>
       </div>
       <div class="player color-icon is white text">
-        <a href={whiteHref} target={linkTarget(whiteHref)}>{whiteName}</a>{whiteRank
-          ? ` (${whiteRank})`
-          : ''}
+        <a href={whiteHref} target={linkTarget(whiteHref)}>{whiteName}{rankSuffix(whiteRank)}</a>
       </div>
     </div>
   </section>
