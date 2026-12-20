@@ -3,6 +3,7 @@
   import GoBoard from '$lib/game/GoBoard.svelte';
   import { replayMoves, placeStones, createBoard } from '$lib/game/board';
   import { getMe } from '$lib/state/user.svelte.js';
+  import { profileHref, linkTarget } from '$lib/game/profileLink.js';
 
   let { data } = $props();
 
@@ -123,14 +124,6 @@
     return preview;
   }
 
-  function isGuest(name) {
-    return name === 'Guest' || /^Guest\d{4}$/.test(name);
-  }
-
-  function isLinkable(name, gameType) {
-    return name && !isGuest(name) && gameType !== 'ogs' && gameType !== 'ai';
-  }
-
   const CATEGORIES = [
     { label: 'Bullet', icon: '\ue032', match: (tc) => isLive(tc) && tcMins(tc) <= 3 },
     {
@@ -246,6 +239,17 @@
 
   function gameOpponent(game) {
     return myGameColor(game) === 'black' ? game.whiteName : game.blackName;
+  }
+
+  function seatProfileHref(game, color) {
+    const name = color === 'black' ? game.blackName : game.whiteName;
+    const ogsPlayer = game.gamedata?.players?.[color];
+    return profileHref(name, game, ogsPlayer);
+  }
+
+  function opponentProfileHref(game) {
+    const opponentColor = myGameColor(game) === 'black' ? 'white' : 'black';
+    return seatProfileHref(game, opponentColor);
   }
 
   const categoryCounts = $derived(
@@ -399,6 +403,8 @@
         {:else}
           {#each pagedGames as game}
             {@const size = game.size ?? 19}
+            {@const whiteHref = seatProfileHref(game, 'white')}
+            {@const blackHref = seatProfileHref(game, 'black')}
             <article class="game-row">
               <a class="game-row__overlay" href="/play/{game.id}"></a>
               <div class="game-row__board mini-board" style="margin-right: 14px;">
@@ -416,16 +422,16 @@
                 </div>
                 <div class="versus">
                   <div class="player white">
-                    {#if isLinkable(game.whiteName, game.gameType)}
-                      <a href="/profile/{game.whiteName}">{game.whiteName}</a>
+                    {#if whiteHref}
+                      <a href={whiteHref} target={linkTarget(whiteHref)}>{game.whiteName}</a>
                     {:else}
                       <span>{game.whiteName ?? 'Guest'}</span>
                     {/if}
                   </div>
                   <div class="swords" data-icon="&#xe033;"></div>
                   <div class="player black">
-                    {#if isLinkable(game.blackName, game.gameType)}
-                      <a href="/profile/{game.blackName}">{game.blackName}</a>
+                    {#if blackHref}
+                      <a href={blackHref} target={linkTarget(blackHref)}>{game.blackName}</a>
                     {:else}
                       <span>{game.blackName ?? 'Guest'}</span>
                     {/if}
@@ -491,10 +497,11 @@
                       {#each cat.games as game}
                         {@const opponent = gameOpponent(game)}
                         {@const won = gameWon(game)}
+                        {@const opponentHref = opponentProfileHref(game)}
                         <a href="/play/{game.id}">{won ? 'Victory' : 'Defeat'}</a>
                         {' vs '}
-                        {#if isLinkable(opponent, game.gameType)}
-                          <a href="/profile/{opponent}">{opponent}</a>
+                        {#if opponentHref}
+                          <a href={opponentHref} target={linkTarget(opponentHref)}>{opponent}</a>
                         {:else}
                           {opponent ?? 'Guest'}
                         {/if}

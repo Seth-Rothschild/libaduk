@@ -217,6 +217,12 @@
   flex: 1 1 auto;
 }
 
+.ruser name a,
+.game__meta__players a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .ruser .presence {
   width: 0.55em;
   height: 0.55em;

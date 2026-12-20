@@ -1,5 +1,15 @@
 <script>
-  let { color, name, captures = 0, position = 'top', active = false, online = null } = $props();
+  import { linkTarget } from './profileLink.js';
+
+  let {
+    color,
+    name,
+    href = null,
+    captures = 0,
+    position = 'top',
+    active = false,
+    online = null
+  } = $props();
 </script>
 
 <div class="ruser ruser-{position} color-icon is {color}" class:active>
@@ -8,7 +18,7 @@
   {:else if online === false}
     <i data-testid="presence-{color}" class="presence offline"></i>
   {/if}
-  <name>{name}</name>
+  <name><a {href} target={linkTarget(href)}>{name}</a></name>
   {#if captures > 0}
     <span class="material">+{captures}</span>
   {/if}

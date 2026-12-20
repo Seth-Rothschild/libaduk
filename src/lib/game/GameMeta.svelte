@@ -1,4 +1,6 @@
 <script>
+  import { linkTarget } from './profileLink.js';
+
   let {
     boardSize,
     status,
@@ -17,7 +19,9 @@
     timeControl = null,
     handicap = 0,
     blackRank = null,
-    whiteRank = null
+    whiteRank = null,
+    blackHref = null,
+    whiteHref = null
   } = $props();
 
   function formatResult(result) {
@@ -61,10 +65,14 @@
     </div>
     <div class="game__meta__players">
       <div class="player color-icon is black text">
-        {blackName}{blackRank ? ` (${blackRank})` : ''}
+        <a href={blackHref} target={linkTarget(blackHref)}>{blackName}</a>{blackRank
+          ? ` (${blackRank})`
+          : ''}
       </div>
       <div class="player color-icon is white text">
-        {whiteName}{whiteRank ? ` (${whiteRank})` : ''}
+        <a href={whiteHref} target={linkTarget(whiteHref)}>{whiteName}</a>{whiteRank
+          ? ` (${whiteRank})`
+          : ''}
       </div>
     </div>
   </section>

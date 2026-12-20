@@ -9,6 +9,7 @@
   import { boardSettings } from '$lib/nav/boardSettings.svelte.js';
   import { getGuestId } from '$lib/state/guestId.js';
   import { getMe } from '$lib/state/user.svelte.js';
+  import { profileHref } from '$lib/game/profileLink.js';
   import { GameState } from '$lib/game/GameState.svelte.js';
   import {
     AnalysisState,
@@ -642,6 +643,14 @@
     return storedName ?? '...';
   }
 
+  function seatProfileHref(targetColor) {
+    const storedName = targetColor === 'black' ? blackName : whiteName;
+    const isMyOgsSeat = data.game.ogsGameId && storedName === getMe()?.ogs?.username;
+    if (isMyOgsSeat) return `/profile/${username}`;
+    const ogsPlayer = gs.gamedata?.players?.[targetColor];
+    return profileHref(storedName, data.game, ogsPlayer);
+  }
+
   function resolveStripName(targetColor) {
     const storedName = targetColor === 'black' ? blackName : whiteName;
     const fallback =
@@ -957,6 +966,8 @@
       handicap={gs.gamedata?.handicap ?? data.game.handicap ?? 0}
       blackRank={isSpectator && gs.gamedata ? formatOgsRank(gs.gamedata.players?.black) : null}
       whiteRank={isSpectator && gs.gamedata ? formatOgsRank(gs.gamedata.players?.white) : null}
+      blackHref={seatProfileHref('black')}
+      whiteHref={seatProfileHref('white')}
     />
     {#if analysisMode}
       <AnalysisInfo
@@ -1156,6 +1167,7 @@
       name={isAI && aiThinking && topStripColor === aiColor
         ? resolveStripName(topStripColor) + ' (thinking...)'
         : resolveStripName(topStripColor)}
+      href={seatProfileHref(topStripColor)}
       captures={opponentCaptures}
       position="top"
       online={isAI || isOgs ? null : topStripColor === 'black' ? blackOnline : whiteOnline}
@@ -1394,6 +1406,7 @@
     <PlayerStrip
       color={bottomStripColor}
       name={resolveStripName(bottomStripColor)}
+      href={seatProfileHref(bottomStripColor)}
       captures={myCaptures}
       position="bottom"
       online={isAI || isOgs ? null : bottomStripColor === 'black' ? blackOnline : whiteOnline}

@@ -5,6 +5,7 @@
   import Clock from '$lib/game/Clock.svelte';
   import PlayerStrip from '$lib/game/PlayerStrip.svelte';
   import GameMeta from '$lib/game/GameMeta.svelte';
+  import { ogsProfileHref } from '$lib/game/profileLink.js';
   import AnalysisMoves from '$lib/game/AnalysisMoves.svelte';
   import GameChat from '$lib/game/GameChat.svelte';
   import NavigationButtons from '$lib/game/NavigationButtons.svelte';
@@ -99,6 +100,8 @@
 
   const blackLabel = $derived(nameWithRank(ogsLiveGame.game?.black) ?? 'Black');
   const whiteLabel = $derived(nameWithRank(ogsLiveGame.game?.white) ?? 'White');
+  const blackHref = $derived(ogsProfileHref(ogsLiveGame.game?.black));
+  const whiteHref = $derived(ogsProfileHref(ogsLiveGame.game?.white));
 
   const gameResult = $derived(ogsLiveGame.result);
   const gameStatus = $derived(gameResult ? 'gameover' : 'playing');
@@ -350,6 +353,8 @@
       isSpectator
       blackName={blackLabel}
       whiteName={whiteLabel}
+      {blackHref}
+      {whiteHref}
       gameType="ogs"
       gameUrl={page.url.href}
       ogsGameId={ogsLiveGame.game?.id ?? null}
@@ -403,7 +408,7 @@
       />
     {/if}
 
-    <PlayerStrip color="white" name={whiteLabel} captures={0} position="top" />
+    <PlayerStrip color="white" name={whiteLabel} href={whiteHref} captures={0} position="top" />
 
     <div class="rmoves rmoves--tv" bind:this={movesAreaEl}>
       <AnalysisMoves
@@ -430,7 +435,7 @@
       {/if}
     </div>
 
-    <PlayerStrip color="black" name={blackLabel} captures={0} position="bottom" />
+    <PlayerStrip color="black" name={blackLabel} href={blackHref} captures={0} position="bottom" />
 
     {#if ogsLiveGame.clock}
       <Clock
